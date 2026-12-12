@@ -1,0 +1,422 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The 65th Square</title><style>
+*{box-sizing:border-box}body{margin:0;background:#242622;color:#eee;font:15px system-ui,sans-serif}header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#191b18}h1{font-size:21px;margin:0}button,select{font:inherit;color:inherit;background:#393d35;border:0;border-radius:7px;padding:10px;cursor:pointer}button:disabled{opacity:.4;cursor:default}.primary{background:#76994e;color:#fff;font-weight:bold}main{max-width:530px;margin:auto;padding:10px 15px} [hidden]{display:none!important}.menu button{display:block;width:100%;margin:10px 0;text-align:left;padding:15px}.menu small{display:block;color:#ddd;margin-top:4px}.coach{display:flex;gap:10px;align-items:center;background:#343730;border-radius:8px;padding:9px;min-height:86px;margin-bottom:8px}.portrait{width:68px;height:68px;flex:none;border-radius:7px;overflow:hidden}.coach p{margin:3px 0;line-height:1.25}.muted{color:#b4b8ac;font-size:12px}.player{display:flex;justify-content:space-between;align-items:center;padding:6px 0}.wrap{position:relative;width:100%;isolation:isolate}.board{position:relative;z-index:2;display:grid;grid-template:repeat(8,minmax(0,1fr))/repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;overflow:hidden;border-radius:3px}.cell{position:relative;display:grid;place-items:center;min-width:0;min-height:0;padding:0;border-radius:0;aspect-ratio:auto}.light{background:#ebecd0}.dark{background:#779556}.piece{width:85%;height:85%;pointer-events:none}.coord{position:absolute;left:2px;top:1px;font-size:10px;color:#27351d;pointer-events:none}.file{position:absolute;right:2px;bottom:1px;font-size:10px;color:#27351d;pointer-events:none}.selected{box-shadow:inset 0 0 0 3px #f7d64a}.last{background:#c8ce69}.legal:after{content:'';position:absolute;width:25%;height:25%;border-radius:50%;background:#23322466;pointer-events:none}.mark{position:absolute;right:1px;top:1px;background:#a532d8;border-radius:50%;width:18px;height:18px;font-weight:bold;color:white;font-size:13px}.row{display:flex;gap:5px;align-items:center;justify-content:center;margin:7px 0}.row button{flex:1}.history{max-height:88px;overflow:auto;background:#191b18;padding:7px;line-height:1.7;border-radius:6px}.history button{padding:3px 5px;background:transparent}.history button.active{background:#555}.stage2 .dark{background:#6e7660}.stage3 .dark{background:#514b50}.stage4 .dark{background:#42383b}.stage4 .light{background:#c3bcb1}.stage3 .coach,.stage4 .coach{background:#29272a}.stage4 .portrait{filter:grayscale(.9) contrast(1.5)}.stage3 .portrait{filter:saturate(.5)}.shake{animation:shake .45s ease-in-out}@keyframes shake{0%,100%{transform:none}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,-1px)}80%{transform:translate(3px,1px)}}#peeker{position:absolute;z-index:1;right:0;top:12%;width:85px;height:120px;opacity:0;transition:transform .4s,opacity .3s;pointer-events:none}#peeker.show{opacity:1;transform:translateX(12px)}#extra{margin-left:auto;display:block;background:#3f3444;color:#d9b4e5;width:44px;height:44px}.glitch{color:#d4b4e2;text-shadow:1px 0 #833a4b,-1px 0 #43656e}dialog{width:min(92vw,440px);background:#292c27;color:#eee;border:1px solid #555;border-radius:12px;padding:18px}dialog::backdrop{background:#0009}dialog label{display:block;margin:12px 0}input[type=range]{width:100%;accent-color:#83aa60}dialog button{margin:4px}#overlay{position:fixed;inset:0;background:#080808ed;z-index:10;display:grid;place-items:center;pointer-events:none}#overlay svg{width:min(65vw,300px);max-height:60vh}body{overflow-x:hidden}.botcards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.botcards button{padding:7px}.botcards .portrait{width:100%;height:auto;aspect-ratio:1}.botcards .chosen{outline:2px solid #92b66a}.notice{font-size:12px;color:#b9b9b0;text-align:center} @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}} 
+.specialdot:after{content:'';position:absolute;width:25%;height:25%;background:#b62ce5;border-radius:50%;box-shadow:0 0 5px #702094}.hole{background:#0b0c0b!important;box-shadow:inset 0 0 12px black}.double{position:absolute;right:3px;bottom:3px;color:#a51aca;font-weight:bold}.options label{display:block;margin:10px 0}.options select{width:100%}.clock{font-variant-numeric:tabular-nums;font-weight:bold;background:#151713;padding:5px 10px;border-radius:5px}.coach{min-height:100px}.wrap{width:calc(100% - 12px)}#peeker.show{transform:translateX(18px)}#extra{margin-top:4px}#archives article{padding:12px;background:#30352e;margin:8px 0;white-space:pre-wrap}.stage4 .board{box-shadow:0 0 20px #171015}.stage4 .portrait{filter:grayscale(.8)}
+
+</style></head><body><header><h1>♞ The 65th Square</h1><button id="settings" aria-label="Settings">⚙</button></header><main><section id="menu" class="menu"><h2>Ready to play?</h2><button id="local" class="primary" disabled>Local Game<small>Two players · same device</small></button><button id="computer" disabled>Play Computer<small>Choose an opponent</small></button><button id="continue" hidden>Continue saved game</button><button disabled>Play Online<small>Coming soon</small></button><button disabled>Ranked<small>Coming soon</small></button><button id="archiveBtn" hidden>Archives</button><p id="load" class="notice">Loading chess engine…</p></section><section id="setup" hidden><h2 id="setupTitle">Choose your opponent</h2><div id="bots" class="botcards"></div><p id="intro"></p><select id="difficulty"><option value="easy">Beginner</option><option value="medium">Intermediate</option><option value="hard">Advanced</option></select><details class="options" open><summary>Game options</summary><label>Play as <select id="side"><option value="w">White</option><option value="random">Random</option><option value="b">Black</option></select></label><label>Time control <select id="timeControl"><option value="0+0">No timer</option><optgroup label="Bullet"><option value="1+0">1 min</option><option value="1+1">1 + 1</option><option value="2+1">2 + 1</option></optgroup><optgroup label="Blitz"><option value="3+2">3 + 2</option><option value="5+0">5 min</option><option value="5+5">5 + 5</option></optgroup><optgroup label="Rapid"><option value="10+0">10 min</option><option value="10+5">10 + 5</option><option value="15+10">15 + 10</option><option value="20+0">20 min</option><option value="30+0">30 min</option><option value="60+0">60 min</option></optgroup></select></label><label><input id="experimental" type="checkbox"> Experimental features</label><label><input id="chatOpt" type="checkbox" checked> Bot chat</label><label><input id="feedbackOpt" type="checkbox" checked> Move feedback</label><label><input id="dotsOpt" type="checkbox" checked> Legal move indicators</label><p class="muted">Unranked · Ranked coming soon</p></details><div class="row"><button id="start" class="primary">Play</button><button id="setupBack">Back</button></div></section><section id="archives" hidden><h2>Internal archives</h2><div id="files"></div><button id="archiveBack">Back</button></section><section id="game" hidden><div class="coach"><div id="face" class="portrait"></div><div><b id="coachName">Kyle</b><div class="muted" id="role">Chess coach</div><p id="speech"></p></div></div><div class="player"><b id="blackName">Black</b><span id="topClock" class="clock"></span><span id="turn" class="muted"></span></div><div class="wrap"><div id="peeker"></div><div id="board" class="board"></div></div><button id="extra" hidden>?</button><div class="player"><b id="whiteName">White</b><span id="bottomClock" class="clock"></span><b id="rating"></b></div><div class="row"><button id="first" aria-label="First position">⏮</button><button id="prev" aria-label="Previous move">‹</button><button id="next" aria-label="Next move">›</button><button id="last" aria-label="Latest position">⏭</button><button id="undo" aria-label="Request takeback">↶</button></div><div id="review" class="notice"></div><div id="history" class="history"></div><div class="row"><button id="restart">New game</button><button id="save">Save</button></div></section></main>
+<dialog id="settingsDialog"><h2 id="settingsTitle">Settings</h2><label>Sound effects <span id="sfxValue"></span><input id="sfx" type="range" min="0" max="100" value="65"></label><label>Music <span id="musicValue"></span><input id="music" type="range" min="0" max="100" value="25"></label><label><input id="effects" type="checkbox" checked> Horror visuals and sounds</label><button id="mute">Mute all</button><button id="saveSettings">Save game</button><button id="returnMenu">Return to menu</button><button id="resume">Close</button><p class="notice" id="settingsNote"></p></dialog>
+<dialog id="takeback"><h2>Takeback requested</h2><p id="votes">0/2 players confirmed</p><button id="voteW">White confirms</button><button id="voteB">Black confirms</button><button id="deny">Cancel / Deny</button></dialog><dialog id="promotion"><h2>Promote pawn</h2><div id="promos" class="row"></div><button id="cancelPromo">Cancel</button></dialog><div id="overlay" hidden></div>
+<script type="module">
+const $=id=>document.getElementById(id);
+try {
+const {Chess}=await import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm');
+const chess=new Chess();const vals={p:100,n:320,b:330,r:500,q:900,k:0};const symbols={p:'♟︎',n:'♞',b:'♝',r:'♜',q:'♛',k:'♚'};
+const characters={Kyle:{skin:'#d5a784',hair:'#47372d',shirt:'#536b52',intro:'Let’s improve your chess together.',role:'Chess coach'},Jake:{skin:'#e4b391',hair:'#5a3827',shirt:'#476d8c',intro:'Hey! Want to play a game?',role:'Friendly opponent'},Chris:{skin:'#986344',hair:'#252222',shirt:'#a96c40',intro:'Maybe I can finally win this one.',role:'Competitive opponent'}};
+let bot='Kyle',mode='local',difficulty='medium',selected=null,targets=[],records=[],corruption=0,breach=false,discovered=false,view=-1,timer=null,thinking=false,screen='menu',votes=new Set(),pending=null,token=0,losses={};
+let sfx=65,music=25,effects=true,audio=null,sfxBus=null,musicBus=null,musicTimer=null,peekerTimer=null,overlayTimer=null;
+
+function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}}
+losses=read('65-losses',{});const prefs=read('65-prefs',{});sfx=prefs.sfx??65;music=prefs.music??25;effects=prefs.effects??true;
+function portrait(name,stage=0){if(name==='Unknown')return entity;const c=characters[name];const eyes=stage>=3?'#161219':'#fff';const pupil=stage>=4?'#eee':'#292622';return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" fill="${stage>=3?'#252129':'#727f76'}"/><path d="M8 100 Q10 75 37 70 H63 Q90 75 92 100" fill="${c.shirt}"/><path d="M39 61H61V79Q50 88 39 79Z" fill="${c.skin}"/><path d="M25 32Q20 15 50 13Q80 15 75 35L72 58Q65 75 50 76Q35 75 28 58Z" fill="${c.skin}"/><path d="M24 42L21 25Q23 8 48 8Q76 7 80 28L75 43L67 25Q45 34 31 25Z" fill="${c.hair}"/>${name==='Chris'?'<path d="M23 25Q20 6 49 7Q79 5 79 25Z" fill="#222"/>':''}<path d="M32 37L44 35M56 35L68 37" stroke="${c.hair}" stroke-width="3" stroke-linecap="round"/><ellipse cx="38" cy="44" rx="8" ry="${stage>=3?8:5}" fill="${eyes}"/><ellipse cx="62" cy="44" rx="8" ry="${stage>=3?8:5}" fill="${eyes}"/><circle cx="39" cy="44" r="3" fill="${pupil}"/><circle cx="61" cy="44" r="3" fill="${pupil}"/>${name==='Kyle'?'<g fill="none" stroke="#403a34" stroke-width="2"><rect x="27" y="37" width="21" height="15" rx="4"/><rect x="52" y="37" width="21" height="15" rx="4"/><path d="M48 43H52"/></g>':''}<path d="M49 45L46 55H53" fill="none" stroke="#77533e" stroke-width="1.5"/><path d="${stage>=3?'M36 62Q50 62 64 62':'M39 61Q50 69 61 61'}" stroke="#633c32" stroke-width="2" fill="none" stroke-linecap="round"/>${stage>=4?'<path d="M0 29H100M0 67H100" stroke="#090909" opacity=".6" stroke-width="5"/>':''}</svg>`}
+const entity=`<svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="f"><stop stop-color="#a9a49b"/><stop offset="1" stop-color="#242321"/></radialGradient></defs><path d="M14 137Q6 85 17 36Q30 4 64 9Q94 13 95 47L89 137Z" fill="url(#f)"/><path d="M38 51Q63 25 89 48Q63 72 38 51" fill="#090909"/><ellipse cx="66" cy="49" rx="11" ry="14" fill="#c4c1b7"/><ellipse cx="68" cy="49" rx="8" ry="13" fill="#0b0b0b"/><circle cx="70" cy="44" r="2" fill="#eee"/><path d="M63 93Q80 87 91 94" stroke="#222" stroke-width="4" fill="none"/></svg>`;$('peeker').innerHTML=entity;$('overlay').innerHTML=entity;
+function stage(){return corruption>=85?4:corruption>=60?3:corruption>=30?2:corruption>=12?1:0}
+function initAudio(){try{if(!audio){audio=new (window.AudioContext||window.webkitAudioContext)();sfxBus=audio.createGain();musicBus=audio.createGain();sfxBus.connect(audio.destination);musicBus.connect(audio.destination)}audio.resume().catch(()=>{});syncVolume()}catch{}}
+function syncVolume(){if(audio){sfxBus.gain.value=sfx/100;musicBus.gain.value=music/100} $('sfx').value=sfx;$('music').value=music;$('sfxValue').textContent=sfx+'%';$('musicValue').textContent=music+'%';$('effects').checked=effects;write('65-prefs',{sfx,music,effects})}
+function tone(freq,dur,vol=.07,type='sine',delay=0,bus=sfxBus,end=freq){if(!audio||!bus)return;const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.02)}
+function noise(dur=.07,vol=.12,frequency=1000){if(!audio)return;const n=audio.createBuffer(1,Math.ceil(audio.sampleRate*dur),audio.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/d.length*5);const source=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();source.buffer=n;filter.type='lowpass';filter.frequency.value=frequency;gain.gain.value=vol;source.connect(filter).connect(gain).connect(sfxBus);source.start()}
+function sound(kind){if(!audio||!sfx)return;if(kind==='move'){noise(.06,.2,1700);tone(380,.06,.045,'triangle',0,sfxBus,170)}else if(kind==='capture'){noise(.13,.24,1000);tone(170,.12,.08,'triangle',0,sfxBus,70)}else if(kind==='check'){tone(560,.13,.05,'triangle')}else if(kind==='castle'){tone(350,.08,.055,'triangle');tone(280,.08,.05,'triangle',.1)}else if(kind==='review'||kind==='undo'){tone(220,.075,.045,'triangle',0,sfxBus,kind==='undo'?440:180)}else if(kind==='mate'){[330,440,550].forEach((f,i)=>tone(f,.3,.035,'sine',i*.1))}else if(effects){noise(.5,.12,500);tone(97,.7,.09,'sawtooth',0,sfxBus,36);tone(190,.4,.035,'triangle',.12,sfxBus,65)}}
+
+let note=0;function musicStart(){clearInterval(musicTimer);if(!audio)return;musicTimer=setInterval(()=>{if(screen!=='game'||document.hidden||!music||$('settingsDialog').open||effects&&breach)return;const scale=[261.63,329.63,392,329.63,293.66,349.23,440,349.23];let f=scale[note++%scale.length];if(effects&&stage()>=2)f*=.94; tone(f,1.1,.025,'sine',0,musicBus);tone(f*2,.45,.008,'triangle',0,musicBus)},1100)}
+function stopFx(){clearTimeout(peekerTimer);clearTimeout(overlayTimer);$('peeker').classList.remove('show');$('overlay').hidden=true;$('board').classList.remove('shake')}
+function horror(big=false){if(!effects||!experimental)return;noise(.18,.13,600);tone(140,.32,.075,'triangle',0,sfxBus,65);$('board').classList.remove('shake');void $('board').offsetWidth;$('board').classList.add('shake');if(breach){$('peeker').classList.add('show');clearTimeout(peekerTimer);peekerTimer=setTimeout(()=>$('peeker').classList.remove('show'),1600)}}
+function pieceSvg(p){const color=p.color==='w'?'#fffdf4':'#20211e',stroke=p.color==='w'?'#262622':'#f0eee0';return `<svg class="piece" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><text x="50" y="75" text-anchor="middle" font-size="83" font-family="DejaVu Sans,Arial Unicode MS,serif" fill="${color}" stroke="${stroke}" stroke-width="1.6" paint-order="stroke">${symbols[p.type]}</text></svg>`}
+function evaluation(){let v=0;chess.board().forEach((row,r)=>row.forEach((p,c)=>{if(!p)return;const center=7-Math.abs(3.5-r)-Math.abs(3.5-c);let n=vals[p.type]+(p.type==='k'?0:center*5)+(p.type==='p'?(p.color==='w'?6-r:r-1)*8:0);v+=(p.color==='w'?1:-1)*n}));return v}
+function value(){if(chess.isCheckmate())return chess.turn()==='w'?-100000:100000;if(chess.isDraw())return 0;return evaluation()}
+function score(m,depth=2){chess.move(m);let v=value();if(depth>1&&!chess.isGameOver()){let best=chess.turn()==='w'?-Infinity:Infinity;const max=chess.turn()==='w';for(const r of chess.moves({verbose:true})){chess.move(r);const x=value();chess.undo();best=max?Math.max(best,x):Math.min(best,x)}v=best}chess.undo();return v}
+function rankMoves(depth=2){const sign=chess.turn()==='w'?1:-1;return chess.moves({verbose:true}).map(m=>({m,v:score(m,depth)*sign})).sort((a,b)=>b.v-a.v)}
+const startFen=chess.fen(), opposite=c=>c==='w'?'b':'w', squares=Array.from({length:64},(_,i)=>'abcdefgh'[i%8]+(8-Math.floor(i/8)));
+let experimental=false, human='w',setupMode='bot',holes=[],doubles=[],offer=null,escaped=false,pocket=false,ending='',interrupts=0,spokenAt=0,chat=true,feedback=true,dots=true,clocks={w:0,b:0},initial=0,inc=0,lastTick=Date.now(),clockId=null,files=read('65-files',{}),unknown=read('65-unknown',false),story=0, custom=false, lastOfferTurn=-1;
+characters.Unknown={intro:'',role:'Opponent'};
+function show(name){screen=name;for(const x of ['menu','setup','game','archives'])$(x).hidden=x!==name;if(name!=='game'){cancelBot();stopFx();document.body.className='';clearInterval(musicTimer)}else musicStart();$('continue').hidden=!read('65-save5',null);$('archiveBtn').hidden=!Object.keys(files).length;lastTick=Date.now()}
+function selectBot(name){bot=name;document.querySelectorAll('#bots button').forEach(b=>b.classList.toggle('chosen',b.dataset.bot===name));$('intro').textContent=characters[name].intro; $('difficulty').hidden=name==='Unknown';}
+function buildBots(){ $('bots').innerHTML='';for(const name of ['Kyle','Jake','Chris',...(unknown?['Unknown']:[])]){const b=document.createElement('button');b.dataset.bot=name;b.innerHTML=`<div class="portrait">${portrait(name)}</div>${name==='Unknown'?'U̷n̷k̷n̷o̷w̷n̷':name}`;b.onclick=()=>selectBot(name);$('bots').append(b)}if(bot==='Unknown'&&!unknown)bot='Kyle';selectBot(bot)}
+function say(t){$('speech').textContent=t;spokenAt=Date.now()}
+function zalgo(t){return Array.from(t).map((c,i)=>i%5===1&&/\w/.test(c)?c+'\u0338\u0307':c).join('')}
+function unlock(name,body){files[name]=body;write('65-files',files);$('archiveBtn').hidden=false}
+function snapshot(){return {fen:chess.fen(),corruption,breach,discovered,holes:[...holes],doubles:[...doubles],escaped,pocket,ending,story,custom,clocks:{...clocks},offer:offer?{...offer}:null,lastOfferTurn,interrupts}}
+function restore(s){chess.load(s.fen);({corruption,breach,discovered,holes,doubles,escaped,pocket,ending,story,custom,clocks,offer,lastOfferTurn,interrupts}=JSON.parse(JSON.stringify(s)));lastTick=Date.now()}
+function pathOK(m){if(holes.includes(m.to)||holes.includes(m.from))return false;const a=xy(m.from),b=xy(m.to),dx=b[0]-a[0],dy=b[1]-a[1];if(m.piece==='n')return true;if(Math.abs(dx)!==Math.abs(dy)&&dx&&dy)return true;const len=Math.max(Math.abs(dx),Math.abs(dy));for(let i=1;i<len;i++)if(holes.includes(sqAt(a[0]+Math.sign(dx)*i,a[1]+Math.sign(dy)*i)))return false;return true}
+function legal(){return chess.moves({verbose:true}).filter(pathOK)}
+function xy(s){return ['abcdefgh'.indexOf(s[0]),Number(s[1])-1]}function sqAt(x,y){return x>=0&&x<8&&y>=0&&y<8?'abcdefgh'[x]+(y+1):null}
+const jumps=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+function jumpTargets(s){let [x,y]=xy(s);return jumps.map(([a,b])=>sqAt(x+a,y+b)).filter(Boolean)}
+
+function mutation(m,flip=true){const p=chess.get(m.from);if(!p)return null;const c=new Chess(chess.fen());const dest=c.get(m.to);if(dest?.type==='k')return null;c.remove(m.from);if(dest)c.remove(m.to);c.put({type:m.kind==='promote'?'q':p.type,color:p.color},m.to);const f=c.fen().split(' ');f[1]=p.color;f[2]='-';f[3]='-';try{c.load(f.join(' '));if(c.isCheck())return null;f[1]=flip?opposite(p.color):p.color;f[4]='0';if(flip&&p.color==='b')f[5]=String(+f[5]+1);c.load(f.join(' '));return c.fen()}catch{return null}}
+function specials(from){if(!experimental||pocket)return [];const p=chess.get(from);if(!p||p.color!==chess.turn())return [];const result=[];const add=(to,kind)=>{if(!to||to===from||holes.includes(to)||result.some(x=>x.to===to))return;const dest=chess.get(to);if(kind==='fusion'){if(dest?.color!==p.color||dest.type!=='n'||doubles.includes(to)||doubles.includes(from))return}else if(dest?.color===p.color||dest?.type==='k')return;const m={from,to,kind,piece:p.type,color:p.color};if(mutation(m))result.push(m)};if(doubles.includes(from))for(const a of jumpTargets(from))for(const b of jumpTargets(a))add(b,'double');if(offer?.from===from){let [x,y]=xy(from);if(offer.kind==='fusion')for(const t of squares)add(t,'fusion');if(offer.kind==='promote')add(sqAt(x,p.color==='w'?7:0),'promote');if(offer.kind==='odd'){if(p.type==='p')add(sqAt(x,y+(p.color==='w'?-1:1)),'odd');if(p.type==='r')for(const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]])add(sqAt(x+a,y+b),'odd');if(p.type==='n')for(const [a,b] of [[3,1],[-3,1],[3,-1],[-3,-1],[1,3],[-1,3]])add(sqAt(x+a,y+b),'odd')}}return result}
+function createOffer(){offer=null;if(!experimental||corruption<10||pocket||ending)return;if(mode==='bot'&&chess.turn()!==human)return;const probability=.09+corruption/600;if(Math.random()>probability)return;const c=chess.turn();const candidates=[];for(const from of squares){const p=chess.get(from);if(p?.color!==c)continue;if(corruption>=40&&p.type==='n')candidates.push({from,kind:'fusion'});if(corruption>=50&&p.type==='p')candidates.push({from,kind:'promote'});if(['p','r','n'].includes(p.type))candidates.push({from,kind:'odd'})}while(candidates.length){offer=candidates.splice(Math.floor(Math.random()*candidates.length),1)[0];if(specials(offer.from).length)return}offer=null}
+function position(){return view===-1?chess:new Chess(view===0?startFen:records[view-1].after.fen)}
+function formatClock(ms){let n=Math.max(0,Math.ceil(ms/1000));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+function clockDraw(){const top=human==='b'?'w':'b';$('topClock').hidden=$('bottomClock').hidden=!initial;$('topClock').textContent=formatClock(clocks[top]);$('bottomClock').textContent=formatClock(clocks[opposite(top)])}
+function tick(){let now=Date.now(),dt=now-lastTick;lastTick=now;if(!initial||screen!=='game'||ending||pocket||$('settingsDialog').open||$('takeback').open)return;const c=chess.turn();clocks[c]=Math.max(0,clocks[c]-dt);clockDraw();if(clocks[c]<=0){cancelBot();finish(opposite(c),'Time expired');draw()}}
+clockId=setInterval(tick,200);
+
+function draw(){const pos=position(),board=$('board');board.innerHTML='';const rec=view===-1?records.at(-1):records[view-1], state=view===-1?snapshot():rec?.after||{holes:[],doubles:[]};const order=human==='b'?[...squares].reverse():squares;for(const sq of order){const p=pos.get(sq),[x,y]=xy(sq),el=document.createElement('button');el.className='cell '+((x+y)%2?'light':'dark');el.setAttribute('aria-label',sq);if(p&&!(pocket&&view===-1&&p.type==='k'&&p.color!==human))el.innerHTML=pieceSvg(p);if(state.doubles.includes(sq)&&p){const d=document.createElement('span');d.className='double';d.textContent='II';el.append(d)}if(state.holes.includes(sq))el.classList.add('hole');if(rec&&[rec.from,rec.to].includes(sq))el.classList.add('last');if(view===-1&&selected===sq)el.classList.add('selected');if(view===-1&&targets.includes(sq)&&dots)el.classList.add('legal');if(view===-1&&selected&&specials(selected).some(m=>m.to===sq))el.classList.add('specialdot');if(view===-1&&offer?.from===sq&&!selected){const d=document.createElement('span');d.className='mark';d.textContent='·';el.append(d)}if(rec?.special&&sq===rec.to&&feedback){const d=document.createElement('span');d.className='mark';d.textContent=rec.symbol;el.append(d)}if(sq[0]===(human==='b'?'h':'a')){const d=document.createElement('span');d.className='coord';d.textContent=sq[1];el.append(d)}if(sq[1]===(human==='b'?'8':'1')){const d=document.createElement('span');d.className='file';d.textContent=sq[0];el.append(d)}el.onclick=()=>clickSquare(sq);board.append(el)}$('turn').textContent=view!==-1?'Reviewing':ending|| (pocket?'King outside board':thinking?bot+' thinking…':(chess.turn()==='w'?'White':'Black')+' to move'+(chess.isCheck()?' · Check':''));$('review').textContent=view===-1?'Live position':`Review: ${view}/${records.length}`;const h=$('history');h.innerHTML='';records.forEach((r,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+r.san+(feedback?' '+r.symbol:'');b.style.color=feedback?r.color:'';b.onclick=()=>review(i+1);h.append(b)});if(view===-1)h.scrollTop=h.scrollHeight;$('rating').textContent=feedback&&rec?rec.symbol+' '+rec.label:'';$('rating').style.color=rec?.color||'';$('undo').disabled=!records.length||!!ending;$('undo').textContent=breach?'↷':'↶';$('first').disabled=$('prev').disabled=!records.length||view===0;$('next').disabled=$('last').disabled=view===-1;$('extra').hidden=!experimental||!discovered;$('extra').textContent=pocket?(human==='w'?'♚':'♔'):'65';clockDraw()}
+function clickSquare(sq){if(view!==-1||thinking||ending||pocket||mode==='bot'&&chess.turn()!==human)return;const p=chess.get(sq), special=selected&&specials(selected).find(m=>m.to===sq);if(special){play(special);return}if(p?.color===chess.turn()){selected=sq;targets=legal().filter(m=>m.from===sq).map(m=>m.to);draw();return}if(!selected||!targets.includes(sq))return;const options=legal().filter(m=>m.from===selected&&m.to===sq);if(options.some(m=>m.promotion)){ $('promos').innerHTML='';for(const m of options){const b=document.createElement('button');b.textContent=m.promotion.toUpperCase();b.onclick=()=>{$('promotion').close();play(m)};$('promos').append(b)}$('promotion').showModal()}else play(options[0])}
+$('cancelPromo').onclick=()=>$('promotion').close();
+const tips=['Control the center and develop your pieces.','Look for checks, captures and threats.','Try improving your least active piece.','Keep your king safe.'];
+
+function atmosphere(rec=null,forced=null){let st=experimental&&effects?stage():0;document.body.className=st?'stage'+st:'';const name=mode==='bot'?bot:'Kyle';$('face').innerHTML=portrait(name,st);$('coachName').textContent=st===4&&name==='Kyle'?'Kyle?':name;$('role').textContent=breach?'Connection unstable':characters[name].role;$('speech').classList.toggle('glitch',st>=3);document.querySelector('.coach').hidden=!chat&&!breach;$('blackName').textContent=mode==='bot'?(human==='w'?bot:'You')+' · '+(human==='w'?'Black':'White'):'Player 2 · '+(human==='w'?'Black':'White');$('whiteName').textContent=mode==='bot'?'You · '+(human==='w'?'White':'Black'):'Player 1 · '+(human==='w'?'White':'Black');$('settingsTitle').textContent=breach?'[CLASSIFIED DATA]':'Settings';let msg=tips[records.length%tips.length];if(name==='Jake'&&experimental&&corruption>=10)msg=['Why do my friends repeat themselves?','I remember only this room.','I just realized something.'][records.length%3];if(name==='Chris')msg=story?['I thought you were different.','Someone said they could help me.','You are just like everyone else.'][records.length%3]:['Thanks for playing with me.','This is actually fun.','Want to play again sometime?'][records.length%3];if(name==='Kyle'&&experimental&&corruption>=25)msg=['That is not an authorized move.','This room was not built for chess.','Please do not open it.'][records.length%3];if(name==='Unknown')msg=records.length<5?'…':'Did Kyle tell you about me?';if(breach)msg=name==='Kyle'?'I was supposed to keep it inside.':name==='Chris'?'It promised me a win.':'The board is not the boundary.';if(rec?.special)msg=name==='Kyle'?'Do not do that again.':name==='Chris'?'I thought you were different.': 'A move you cannot comprehend.';if(forced!==null)msg=forced;say(st===4?zalgo(msg):msg)}
+function cancelBot(){clearTimeout(timer);timer=null;thinking=false;token++}
+function choose(){const moves=legal();if(!moves.length)return null;const sign=chess.turn()==='w'?1:-1;const strong=interrupts>=3||breach||difficulty==='hard'||bot==='Unknown';const ranked=moves.map(m=>({m,v:score(m,strong||difficulty==='medium'?2:1)*sign})).sort((a,b)=>b.v-a.v);return !strong&&difficulty==='easy'&&Math.random()<.25?ranked[Math.floor(Math.random()*ranked.length)].m:ranked[0].m}
+function schedule(){if(screen!=='game'||mode!=='bot'||chess.turn()===human||ending||thinking||$('settingsDialog').open||pocket)return;thinking=true;draw();const id=++token;timer=setTimeout(()=>{if(id!==token)return;thinking=false;const m=choose();if(m)play(m);else resolveEnd()},Math.max(500,Math.min(6500,Math.max(2600,$('speech').textContent.length*45)-(Date.now()-spokenAt))))}
+function addHole(preferred){const s=(!chess.get(preferred)&&!holes.includes(preferred))?preferred:squares.find(q=>!chess.get(q)&&!holes.includes(q));if(s)holes.push(s)}
+function finish(winner,why){if(ending)return;ending=why+(winner?' · '+(winner==='w'?'White':'Black')+' wins':'');cancelBot();if(experimental&&mode==='bot'&&winner===human){if(bot==='Kyle'){unknown=true;write('65-unknown',true);unlock('KYLE_001.txt','Containment protocol: the room is not a classroom. The extra square is a door.');if(files['JAKE_MEMORY.log']&&chess.get('a1')?.type==='k')unlock('ORIGINAL_EXPERIMENT.txt','Secret ending: the king returned to a1. The door has closed.')}if(bot==='Jake'){unlock('JAKE_MEMORY.log','Kyle knows the original position. Against Kyle, finish a winning game with your king on a1.');if(escaped)unlock('IMPOSSIBLE_MATE.txt','Jake: You won even after I changed everything.')}if(bot==='Chris')unlock('CHRIS_SESSION.txt','He wanted a friend. Something offered him a victory.');if(bot==='Unknown')unlock('IT_ORIGIN.txt','Origin: [REDACTED]. The 65th square was never meant to be opened.')}say(experimental&&bot==='Jake'&&winner===human?'I know how to help Kyle. Look in the archive.':breach?'The game is over. It is not over.':'Well played.');sound('mate')}
+function jakeEscape(){if(escaped||mode!=='bot'||bot!=='Jake'||!experimental||chess.turn()===human)return false;const king=squares.find(q=>{const p=chess.get(q);return p?.type==='k'&&p.color!==human});if(!king)return false;let safe=null;for(const q of squares){if(chess.get(q)||holes.includes(q))continue;const fen=mutation({from:king,to:q,kind:'odd'},false);if(fen){safe={q,fen};break}}if(!safe)return false;escaped=true;discovered=true;pocket=true;corruption=Math.max(corruption,80);breach=true;custom=true;addHole('a1');unlock('SQUARE_65.dat','A king left the original board. Its coordinates no longer fit.');atmosphere(null,'I just realized something. A move you cannot comprehend.');horror();draw();return true}
+function resolveEnd(){if(ending||pocket)return;if(chess.isCheckmate()||!legal().length&&chess.isCheck()){if(jakeEscape())return;finish(opposite(chess.turn()),'Checkmate')}else if(chess.isDraw()||!legal().length)finish(null,'Draw');draw()}
+
+function play(m){if(ending||pocket||!m)return;tick();if(ending)return;const before=snapshot(), color=chess.turn(), isHuman=mode!=='bot'||color===human;if(isHuman&&Date.now()-spokenAt<1800&&records.length>0)interrupts++;let played,label='Good',symbol='✓',col='#a6ca78',special=!!m.kind;if(special){const fen=mutation(m);if(!fen)return;chess.load(fen);custom=true;played={...m,san:m.from+'→'+m.to,captured:before.fen?undefined:undefined,flags:''};if(m.kind==='fusion')doubles.push(m.to);if(doubles.includes(m.from)){doubles=doubles.filter(x=>x!==m.from&&x!==m.to);doubles.push(m.to)}else if(m.kind!=='fusion')doubles=doubles.filter(x=>x!==m.to);label='Blorne';symbol='⸮';col='#c45bea'}else{const sign=color==='w'?1:-1;let loss=0;if(feedback){const chosen=score(m,2)*sign;let best=chosen;for(const x of legal())best=Math.max(best,score(x,2)*sign);loss=best-chosen}try{played=chess.move(m)}catch{return}const wasDouble=doubles.includes(m.from);doubles=doubles.filter(x=>x!==m.from&&x!==m.to);if(wasDouble)doubles.push(m.to);label=loss>=300?'Blunder':loss>=120?'Mistake':loss>=50?'Inaccuracy':loss<=8?'Best':'Good';symbol={Blunder:'??',Mistake:'?',Inaccuracy:'?!',Best:'★',Good:'✓'}[label];col=loss>=120?'#e98272':loss>=50?'#dfc761':'#a6ca78'}
+selected=null;targets=[];view=-1;offer=null;if(initial)clocks[color]+=inc;lastTick=Date.now();let forced=null;const was=corruption;if(experimental){if(records.length>=5)corruption+=1+(records.length%4===0?2:0);if(special)corruption+=22;else if(isHuman&&records.length>=8&&Math.random()<.045){label='Blorne';symbol='⸮';col='#c45bea';special=true;corruption+=20}if(special&&bot==='Chris'&&isHuman){story++;corruption+=10}if(special&&bot==='Kyle'&&isHuman)story++;corruption=Math.min(100,corruption);if(was<80&&corruption>=80){breach=true;discovered=true;forced=bot==='Chris'?'I let it out.':bot==='Kyle'?'Containment has failed.':'There is more beyond the board.';unlock('BREACH.log','Containment failed at 80%. Do not return to earlier positions.');horror(true)}if(was<100&&corruption>=100){addHole('a1');addHole('h8');discovered=true;custom=true;forced='The board is coming apart.';horror()}}if(chess.isCheckmate()){label='Checkmate';symbol='#';col='#73d4c2'}createOffer();const rec={from:m.from,to:m.to,san:played.san,label,symbol,color:col,special,before,after:snapshot()};records.push(rec);sound(played.captured?'capture':played.flags?.includes('k')||played.flags?.includes('q')?'castle':'move');if(label==='Mistake'||label==='Blunder')tone(160,.18,.07,'triangle',0,sfxBus,85);if(special)horror();atmosphere(rec,forced);resolveEnd();draw();schedule()}
+function blocked(){if(!breach)return false;say(zalgo('There is no back. You must keep moving forward.'));horror();return true}
+function review(n){if(n!==-1&&blocked())return;view=n===-1||n>=records.length?-1:Math.max(0,n);selected=null;targets=[];sound('review');draw()}
+$('first').onclick=()=>review(0);$('prev').onclick=()=>review((view===-1?records.length:view)-1);$('next').onclick=()=>review(view+1);$('last').onclick=()=>review(-1);
+function undo(){if(!records.length||ending)return;cancelBot();restore(records.pop().before);if(mode==='bot'&&chess.turn()!==human&&records.length)restore(records.pop().before);view=-1;selected=null;targets=[];atmosphere(null,'Of course. Let us try again.');sound('undo');draw();schedule()}
+$('undo').onclick=()=>{if(!records.length||blocked())return;if(mode==='bot'){undo();return}votes=new Set();$('votes').textContent='0/2 players confirmed';$('voteW').disabled=$('voteB').disabled=false;$('takeback').showModal()};function vote(c){votes.add(c);$('vote'+c).disabled=true;$('votes').textContent=votes.size+'/2 players confirmed';if(votes.size===2){$('takeback').close();undo()}}$('voteW').onclick=()=>vote('W');$('voteB').onclick=()=>vote('B');$('deny').onclick=()=>$('takeback').close();
+function reset(){cancelBot();stopFx();chess.reset();records=[];corruption=0;breach=false;discovered=false;holes=[];doubles=[];offer=null;escaped=false;pocket=false;ending='';interrupts=0;story=0;custom=false;view=-1;selected=null;targets=[];clocks={w:initial,b:initial};lastTick=Date.now();atmosphere(null,mode==='bot'?characters[bot].intro||'…':'Good luck!');draw();schedule()}
+function setup(m){setupMode=m;$('setupTitle').textContent=m==='bot'?'Choose your opponent':'Local game options';$('bots').hidden=$('intro').hidden=m==='local';buildBots();$('difficulty').hidden=m==='local'||bot==='Unknown';show('setup')}
+$('local').onclick=()=>setup('local');$('computer').onclick=()=>setup('bot');$('start').onclick=()=>{mode=setupMode;difficulty=$('difficulty').value;human=$('side').value==='random'?(Math.random()<.5?'w':'b'):$('side').value;experimental=$('experimental').checked;chat=$('chatOpt').checked;feedback=$('feedbackOpt').checked;dots=$('dotsOpt').checked;const [minutes,seconds]=$('timeControl').value.split('+').map(Number);initial=minutes*60000;inc=seconds*1000;initAudio();show('game');reset()};$('setupBack').onclick=()=>show('menu');$('restart').onclick=()=>{if(confirm('Start a new game?'))reset()};
+
+  $('extra').onclick=()=>{if(!experimental)return;if(pocket){const king=squares.find(q=>{const p=chess.get(q);return p?.type==='k'&&p.color!==human});let dest=null;for(const q of [...squares].reverse()){if(chess.get(q)||holes.includes(q))continue;const fen=mutation({from:king,to:q,kind:'odd'},true);if(fen){dest={q,fen};break}}if(!dest){pocket=false;finish(human,'Outside the board');draw();return}const before=snapshot();chess.load(dest.fen);pocket=false;records.push({from:king,to:dest.q,san:'65→'+dest.q,label:'Blorne',symbol:'⸮',color:'#c45bea',special:true,before,after:snapshot()});createOffer();atmosphere(null,'I can change the rules. Can you still win?');horror();draw();schedule()}else{say('The boundary is open.');horror()}};
+function saveGame(){if(screen!=='game')return false;const ok=write('65-save5',{mode,bot,difficulty,human,experimental,chat,feedback,dots,initial,inc,records,state:snapshot()});$('settingsNote').textContent=ok?'Game saved on this device.':'Storage unavailable.';if(!$('settingsDialog').open)say(ok?'Game saved.':'Unable to save.');return ok}
+$('save').onclick=$('saveSettings').onclick=saveGame;$('continue').onclick=()=>{const s=read('65-save5',null);if(!s)return;try{cancelBot();({mode,bot,difficulty,human,experimental,chat,feedback,dots,initial,inc,records}=s);restore(s.state);view=-1;selected=null;targets=[];initAudio();show('game');atmosphere(records.at(-1),bot==='Jake'&&experimental?'You came back. I was waiting.':null);draw();schedule()}catch(e){show('menu');$('load').textContent='Saved game could not be loaded.'}};
+$('archiveBtn').onclick=()=>{$('files').innerHTML='';for(const [name,body] of Object.entries(files)){const a=document.createElement('article');a.textContent=name+'\n\n'+body;$('files').append(a)}show('archives')};$('archiveBack').onclick=()=>show('menu');
+$('settings').onclick=()=>{initAudio();cancelBot();$('settingsDialog').showModal();$('saveSettings').disabled=screen!=='game';$('settingsTitle').textContent=breach&&screen==='game'?'[CLASSIFIED DATA]':'Settings';$('settingsNote').textContent='';syncVolume();if(screen==='game')draw()};$('resume').onclick=()=>$('settingsDialog').close();$('settingsDialog').addEventListener('close',()=>{lastTick=Date.now();if(screen==='game')schedule()});$('returnMenu').onclick=()=>{if(screen==='game'&&!confirm('Return to menu? Save first if desired.'))return;show('menu');$('settingsDialog').close()};$('sfx').oninput=e=>{sfx=+e.target.value;syncVolume()};$('music').oninput=e=>{music=+e.target.value;syncVolume()};$('mute').onclick=()=>{sfx=music=0;syncVolume()};$('effects').onchange=e=>{effects=e.target.checked;syncVolume();if(!effects)stopFx();if(screen==='game'){atmosphere();draw()}};syncVolume();$('local').disabled=$('computer').disabled=false;$('load').textContent='Alpha 0.5 · Ready';show('menu');
+// ALPHA 0.6 PATCH 1
+
+const unseenName = 'U̷̜̿i̸̥͝n̴̘̽k̶̩̐n̷̫̚o̶̯̿w̸̜͠n̷̨̓';
+
+const unseenPortrait = `
+<svg viewBox="0 0 100 100">
+<defs>
+<radialGradient id="unseenEye">
+<stop stop-color="#d5d3ca"/>
+<stop offset="1" stop-color="#333"/>
+</radialGradient>
+</defs>
+<rect width="100" height="100" fill="#030303"/>
+<ellipse cx="29" cy="44" rx="12" ry="7"
+fill="url(#unseenEye)"/>
+<ellipse cx="71" cy="44" rx="12" ry="7"
+fill="url(#unseenEye)"/>
+<ellipse cx="30" cy="44" rx="5" ry="7" fill="#000"/>
+<ellipse cx="72" cy="44" rx="5" ry="7" fill="#000"/>
+<circle cx="32" cy="41" r="1.3" fill="#fff"/>
+<circle cx="74" cy="41" r="1.3" fill="#fff"/>
+</svg>`;
+
+const oldPortrait = portrait;
+
+portrait = function(name, stage=0){
+    if(name === 'Unknown'){
+        return unseenPortrait;
+    }
+    return oldPortrait(name, stage);
+};
+
+$('difficulty').innerHTML = `
+<option value="easy">Beginner · 400</option>
+<option value="medium">Intermediate · 900</option>
+<option value="hard">Advanced · 1600</option>
+<option value="death">D̷E̷A̷T̷H̷ · ERROR</option>
+`;
+
+const oldSelectBot = selectBot;
+
+selectBot = function(name){
+    oldSelectBot(name);
+
+    $('difficulty').hidden = false;
+    $('difficulty').disabled = name === 'Unknown';
+
+    const deathOption =
+        $('difficulty').querySelector('[value="death"]');
+
+    deathOption.hidden = name !== 'Unknown';
+
+    if(name === 'Unknown'){
+        $('difficulty').value = 'death';
+        $('intro').textContent = '';
+    }else if($('difficulty').value === 'death'){
+        $('difficulty').value = 'medium';
+    }
+};
+
+const oldBuildBots = buildBots;
+
+buildBots = function(){
+    oldBuildBots();
+
+    const card = document.querySelector(
+        '[data-bot="Unknown"]'
+    );
+
+    if(card){
+        card.innerHTML =
+            '<div class="portrait">'+
+            unseenPortrait+
+            '</div>'+unseenName;
+    }
+};
+
+const oldAtmosphere = atmosphere;
+
+atmosphere = function(rec=null, forced=null){
+    oldAtmosphere(rec, forced);
+
+    if(mode === 'local'){
+        document.querySelector('.coach').hidden = true;
+        return;
+    }
+
+    if(bot === 'Unknown'){
+        $('coachName').textContent = unseenName;
+        $('role').textContent = '[ERROR]';
+
+        const messages = [
+            '...',
+            'Kyle cannot help you.',
+            'You are following the rules.',
+            'I am not.',
+            'There is something beyond h8.',
+            'Your king has nowhere left to go.',
+            'You cannot comprehend this move.'
+        ];
+
+        if(forced === null){
+            say(messages[
+                Math.floor(records.length / 3)
+                % messages.length
+            ]);
+        }
+    }
+};
+
+const oldDraw = draw;
+
+draw = function(){
+    oldDraw();
+
+    if(mode === 'bot' && bot === 'Unknown'){
+        $('blackName').textContent = unseenName;
+    }
+};// ALPHA 0.6 PATCH 2
+
+const oldChoose = choose;
+
+function deepSearch(depth, alpha, beta, deadline){
+
+    if(Date.now() >= deadline ||
+       depth === 0 ||
+       chess.isGameOver()){
+
+        return value() *
+            (chess.turn() === 'w' ? 1 : -1);
+    }
+
+    const moves = legal().sort((a,b)=>
+        (vals[b.captured] || 0) -
+        (vals[a.captured] || 0)
+    );
+
+    if(!moves.length){
+        return value() *
+            (chess.turn() === 'w' ? 1 : -1);
+    }
+
+    let best = -Infinity;
+
+    for(const m of moves){
+
+        chess.move(m);
+
+        const result = -deepSearch(
+            depth-1,
+            -beta,
+            -alpha,
+            deadline
+        );
+
+        chess.undo();
+
+        best = Math.max(best,result);
+        alpha = Math.max(alpha,result);
+
+        if(alpha >= beta ||
+           Date.now() >= deadline){
+            break;
+        }
+    }
+
+    return best;
+}
+
+choose = function(){
+
+    if(bot !== 'Unknown'){
+        return oldChoose();
+    }
+
+    if(experimental &&
+       corruption >= 10 &&
+       Math.random() < 0.25){
+
+        const previousOffer = offer;
+        const candidates = [];
+
+        for(const sq of squares){
+
+            const p = chess.get(sq);
+
+            if(!p || p.color !== chess.turn()){
+                continue;
+            }
+
+            const kinds = ['odd'];
+
+            if(p.type === 'n' && corruption >= 40){
+                kinds.push('fusion');
+            }
+
+            if(p.type === 'p' && corruption >= 50){
+                kinds.push('promote');
+            }
+
+            for(const kind of kinds){
+                offer = {from:sq,kind};
+                candidates.push(...specials(sq));
+            }
+        }
+
+        offer = previousOffer;
+
+        if(candidates.length){
+
+            const sign =
+                chess.turn() === 'w' ? 1 : -1;
+
+            function assess(m){
+
+                const fen = mutation(m);
+
+                if(!fen) return -Infinity;
+
+                const test = new Chess(fen);
+                let total = 0;
+
+                for(const row of test.board()){
+                    for(const p of row){
+                        if(p){
+                            total += vals[p.type] *
+                                (p.color === 'w' ? 1 : -1);
+                        }
+                    }
+                }
+
+                return total * sign +
+                    (m.kind === 'fusion' ? 150 : 0);
+            }
+
+            candidates.sort((a,b)=>
+                assess(b)-assess(a)
+            );
+
+            return candidates[0];
+        }
+    }
+
+    const moves = legal();
+
+    if(!moves.length) return null;
+
+    const deadline = Date.now()+900;
+
+    let best = moves[0];
+    let bestScore = -Infinity;
+
+    const ordered = moves.sort((a,b)=>
+        (vals[b.captured] || 0) -
+        (vals[a.captured] || 0)
+    );
+
+    for(const m of ordered){
+
+        chess.move(m);
+
+        const result = -deepSearch(
+            2,-Infinity,Infinity,deadline
+        );
+
+        chess.undo();
+
+        if(Date.now() >= deadline) break;
+
+        if(result > bestScore){
+            bestScore = result;
+            best = m;
+        }
+    }
+
+    if(bestScore === -Infinity){
+        return oldChoose();
+    }
+
+    return best;
+};
+
+const oldCreateOffer = createOffer;
+
+createOffer = function(){
+
+    oldCreateOffer();
+
+    if(!experimental ||
+       bot !== 'Unknown' ||
+       mode !== 'bot' ||
+       chess.turn() !== human ||
+       corruption < 10 ||
+       offer || ending){
+        return;
+    }
+
+    const possible = squares.filter(s=>{
+        const p = chess.get(s);
+        return p &&
+        p.color === human &&
+        ['p','r','n'].includes(p.type);
+    });
+
+    for(const sq of possible){
+
+        offer = {from:sq,kind:'odd'};
+
+        if(specials(sq).length){
+            return;
+        }
+    }
+
+    offer = null;
+};
+
+const oldSetup = setup;
+
+setup = function(m){
+    oldSetup(m);
+
+    if(m === 'local'){
+        $('difficulty').hidden = true;
+        $('chatOpt').checked = false;
+    }else{
+        $('chatOpt').checked = true;
+    }
+};
+
+$('load').textContent = 'Alpha 0.6 · Ready';}catch(e){$('load').textContent='Chess engine failed to load: '+e.message;console.error(e)}
+</script></body></html>
