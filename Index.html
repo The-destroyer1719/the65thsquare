@@ -418,5 +418,57 @@ setup = function(m){
     }
 };
 
-$('load').textContent = 'Alpha 0.6 · Ready';}catch(e){$('load').textContent='Chess engine failed to load: '+e.message;console.error(e)}
+$('load').textContent = 'Alpha 0.6 · Ready';
+ // ALPHA 0.7 PATCH 1
+ // FIREBASE CONNECTION
+
+ let firebaseApp, auth, db;
+ let firebaseReady = false;
+ let authAPI, databaseAPI;
+
+ async function connectFirebase(){
+     try{
+         const base =
+         'https://www.gstatic.com/firebasejs/13.5.0/';
+
+         const appAPI = await import(
+             base + 'firebase-app.js'
+         );
+
+         authAPI = await import(
+             base + 'firebase-auth.js'
+         );
+
+         databaseAPI = await import(
+             base + 'firebase-database.js'
+         );
+
+         firebaseApp = appAPI.initializeApp({
+             apiKey: "AIzaSyB3nc4ex2VzufUz-Mm8YNXv8GxiI-JSHk0",
+             authDomain: "the65thsquare-6d340.firebaseapp.com",
+             databaseURL: "https://the65thsquare-6d340-default-rtdb.firebaseio.com",
+             projectId: "the65thsquare-6d340",
+             storageBucket: "the65thsquare-6d340.firebasestorage.app",
+             messagingSenderId: "322218664047",
+             appId: "1:322218664047:web:330933e9216de7cd5ead9a"
+         });
+
+         auth = authAPI.getAuth(firebaseApp);
+         db = databaseAPI.getDatabase(firebaseApp);
+
+         firebaseReady = true;
+
+         $('load').textContent =
+             'Alpha 0.7 · Online services ready';
+
+     }catch(error){
+         console.error(error);
+
+         $('load').textContent =
+             'Alpha 0.7 · Offline mode';
+     }
+ }
+
+ connectFirebase();
+}catch(e){$('load').textContent='Chess engine failed to load: '+e.message;console.error(e)}
 </script></body></html>
